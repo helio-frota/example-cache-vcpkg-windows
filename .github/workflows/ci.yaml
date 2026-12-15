@@ -26,27 +26,22 @@ jobs:
           - macos-26
         include:
           - os: windows-2025
-            install: |
-              git config --system core.longpaths true
-              echo "VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT" | Out-File -FilePath $env:GITHUB_ENV -Append
-              vcpkg install openssl:x64-windows-static-md
 
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install dependencies
-        if: matrix.install != ''
-        run: ${{ matrix.install }}
-
-      - name: Export GitHub Actions cache environment variables for vcpkg
-        env:
-          VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
-        if: runner.os == 'Windows'
+      - name: Restore vcpkg binary cache
+        if: matrix.os == 'windows-2025'
+        uses: actions/cache@v6
         with:
-          script: |
-            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
-            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-${{ runner.os }}-${{ matrix.os }}-openssl
+      - name: Install OpenSSL via vcpkg
+        if: matrix.os == 'windows-2025'
+        shell: bash
+        env:
+          VCPKG_BINARY_SOURCES: "clear;files,${{ runner.temp }}/vcpkg-cache,readwrite"
+        run: vcpkg install openssl:x64-windows-static-md
 
   ci:
     runs-on: ubuntu-slim
