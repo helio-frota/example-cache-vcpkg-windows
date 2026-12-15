@@ -25,12 +25,6 @@ jobs:
           - ubuntu-24.04
           - macos-26
         include:
-          - name: vcpkg build
-            uses: johnwason/vcpkg-action@v8
-            id: vcpkg
-            with:
-              cache-key: windows
-              token: ${{ github.token }}
           - os: windows-2025
             install: |
               git config --system core.longpaths true
@@ -43,6 +37,14 @@ jobs:
       - name: Install dependencies
         if: matrix.install != ''
         run: ${{ matrix.install }}
+
+      - name: vcpkg build
+        if: runner.os == 'Windows'
+        uses: johnwason/vcpkg-action@v8
+        id: vcpkg
+        with:
+          cache-key: windows
+          token: ${{ github.token }}
 
   ci:
     runs-on: ubuntu-slim
