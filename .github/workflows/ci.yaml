@@ -38,13 +38,15 @@ jobs:
         if: matrix.install != ''
         run: ${{ matrix.install }}
 
-      - name: vcpkg build
+      - name: Export GitHub Actions cache environment variables for vcpkg
+        env:
+          VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         if: runner.os == 'Windows'
-        uses: johnwason/vcpkg-action@v8
-        id: vcpkg
         with:
-          cache-key: windows
-          token: ${{ github.token }}
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
 
   ci:
     runs-on: ubuntu-slim
