@@ -35,7 +35,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-${{ runner.os }}-${{ matrix.os }}-openssl
+          key: vcpkg-${{ matrix.os }}-openssl
       - name: Install OpenSSL via vcpkg
         if: matrix.os == 'windows-2025'
         shell: bash
