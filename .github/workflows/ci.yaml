@@ -26,6 +26,9 @@ jobs:
           - macos-26
         include:
           - os: windows-2025
+            install: |
+              export VCPKG_BINARY_SOURCES="clear;files,$RUNNER_TEMP/vcpkg-cache,readwrite"
+              vcpkg install openssl:x64-windows-static-md
 
     steps:
       - uses: actions/checkout@v7
@@ -36,12 +39,11 @@ jobs:
         with:
           path: ${{ runner.temp }}/vcpkg-cache
           key: vcpkg-${{ matrix.os }}-openssl
-      - name: Install OpenSSL via vcpkg
-        if: matrix.os == 'windows-2025'
+
+      - name: Install dependencies
+        if: matrix.install != ''
         shell: bash
-        env:
-          VCPKG_BINARY_SOURCES: "clear;files,${{ runner.temp }}/vcpkg-cache,readwrite"
-        run: vcpkg install openssl:x64-windows-static-md
+        run: ${{ matrix.install }}
 
   ci:
     runs-on: ubuntu-slim
